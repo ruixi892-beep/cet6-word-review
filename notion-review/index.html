@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f5f2e9">
+<title>拾词日课 · Notion 生词复习</title>
+<style>
+:root{color-scheme:light;--paper:#f5f2e9;--card:#fffdf6;--ink:#172822;--muted:#4d6157;--line:#d6ded2;--leaf:#1e503e;--lime:#dde99e;--warn:#812e23;font-family:system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #39806a;outline-offset:3px}[hidden]{display:none!important}a{color:var(--leaf);text-underline-offset:3px}main{max-width:840px;margin:auto;padding:clamp(20px,5vw,52px) clamp(16px,5vw,40px) 48px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:26px}.eyebrow{color:var(--leaf);font:700 12px ui-monospace,monospace;letter-spacing:.17em}.top h1{margin:8px 0;font-size:clamp(34px,8vw,58px);line-height:1.08;letter-spacing:-.055em}.top p{margin:9px 0;color:var(--muted);font-size:14px}.top a{font-size:13px;white-space:nowrap;margin-top:4px}.sync{border:1px solid var(--line);border-radius:16px;padding:13px 16px;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.sync strong{font-size:13px}.sync p{margin:4px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink);padding:9px 13px;min-height:42px;font-weight:650}.btn:hover{border-color:var(--leaf)}.btn.main{background:var(--leaf);color:#fff;border-color:var(--leaf)}.btn.good{background:var(--lime);border-color:#a7b478}.btn.again{color:var(--warn);border-color:#e0c5b9}.metrics{margin:18px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{border:1px solid var(--line);border-radius:14px;background:#edf0df;padding:12px 14px;min-width:0}.metric small{display:block;font-size:12px;color:var(--muted)}.metric b{font-size:26px;font-variant-numeric:tabular-nums}.tabs{display:flex;gap:6px;margin:18px 0 10px}.tab{border:0;border-radius:8px;padding:9px 14px;color:var(--muted);background:transparent;font-weight:700;min-height:44px}.tab[aria-pressed="true"]{background:#dde8d9;color:var(--ink)}.card{border:1px solid var(--line);border-radius:22px;background:var(--card);min-height:300px;padding:clamp(20px,5vw,36px);display:flex;flex-direction:column;box-shadow:0 4px 0 #e6e8dc}.card h2{margin:8px 0;font-size:clamp(23px,6vw,40px);letter-spacing:-.045em;overflow-wrap:anywhere}.card p{line-height:1.6}.word-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.pron{font-size:14px;color:var(--muted);min-height:18px}.def{white-space:pre-line;border-top:1px dashed var(--line);padding:13px 0 4px;margin-top:8px;font-weight:650;overflow-wrap:anywhere}.controls{margin-top:auto;padding-top:18px}.controls .btn{flex:1}.help{font-size:12px;color:var(--muted);margin:15px 0}.dictionary{padding:16px;min-height:180px}.search{width:100%;color:var(--ink);background:white;border:1px solid var(--line);border-radius:10px;padding:12px}.entries{list-style:none;margin:0;padding:0}.entries li{padding:12px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.entries span{display:block;color:var(--muted);margin-top:3px;font-size:14px;white-space:pre-line}.badge{display:inline-block;border-radius:999px;background:#f4e5b1;padding:5px 9px;font-size:11px;font-weight:750}.empty .btn{margin-top:8px;align-self:flex-start}.kbd{display:none}@media(min-width:670px){.kbd{display:inline}}@media(prefers-reduced-motion:no-preference){button{transition:background .15s,border-color .15s}}@media(max-width:390px){.top{gap:6px}.metric{padding:10px}.controls .btn{padding:8px 6px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="eyebrow">NOTION / VOCABULARY</div><h1>拾词日课</h1><p>先想词义，再翻卡。记不牢的词，稍后再来。</p></div><a href="../">词频手册 ↗</a></header>
+<section class="sync" aria-label="Notion 同步">
+<div><strong>Notion 生词簿</strong><p id="sync-message" role="status">正在检查私有词表…</p></div>
+<div class="row"><a href="../" id="connect-guide" hidden>连接 GitHub</a><button id="sync" class="btn" type="button">刷新词表</button></div>
+</section>
+<section class="metrics" aria-label="学习概览">
+<div class="metric"><small>词库</small><b id="total">—</b></div><div class="metric"><small>待复习</small><b id="due">—</b></div><div class="metric"><small>今日已练</small><b id="today">—</b></div>
+</section>
+<nav class="tabs" aria-label="复习视图"><button id="review-tab" class="tab" aria-pressed="true">复习</button><button id="list-tab" class="tab" aria-pressed="false">全部生词</button><span id="demo-badge" class="badge" hidden>示例词，不计入正式复习</span></nav>
+<section id="empty" class="card empty" aria-label="复习状态"><h2 id="empty-title">正在准备词表</h2><p id="empty-text"></p><button id="demo" class="btn" type="button">试用示例词</button></section>
+<section id="card" class="card" aria-label="当前生词" hidden>
+<div class="word-line"><h2 id="word"></h2><button class="btn" id="speak" type="button" aria-label="朗读单词">发音</button></div>
+<div class="pron" id="pron"></div><p id="definition" class="def" hidden></p>
+<div class="controls row"><button id="reveal" class="btn main" type="button">翻开释义</button><button id="again" class="btn again" type="button" hidden>没想起来</button><button id="fuzzy" class="btn" type="button" hidden>有点模糊</button><button id="known" class="btn good" type="button" hidden>记住了</button></div>
+</section>
+<section id="list" class="card dictionary" aria-label="全部生词" hidden>
+<label for="search" class="help">按英文或中文释义查词</label><input class="search" id="search" type="search" placeholder="搜索单词或释义" autocomplete="off"><p id="result-count" class="help" role="status"></p><ul id="entries" class="entries"></ul><button id="more" class="btn" hidden>显示更多</button>
+</section>
+<p class="help">复习记录只保存在当前浏览器，不写回 Notion。<span class="kbd">键盘：空格翻卡，1 / 2 / 3 选择熟练度。</span></p>
+<p class="help" role="status" id="local-status"></p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const repo="ruixi892-beep/cet6-word-review-progress";
+const url="https://api.github.com/repos/"+repo+"/contents/notion-vocab-study.json";
+const tokenKey="cet6-sync-access-v1", progressKey="notion-vocab-review-v1";
+const sample=[
+  {id:"demo-one",word:"resilient",pron:"/rɪˈzɪliənt/",meaning:"adj. 有韧性的；能迅速恢复的"},
+  {id:"demo-two",word:"discern",pron:"/dɪˈsɜːn/",meaning:"v. 辨别；察觉"},
+  {id:"demo-three",word:"plausible",pron:"/ˈplɔːzəbl/",meaning:"adj. 貌似可信的；合理的"}
+];
+let words=[], progress=Object.create(null), demoProgress=Object.create(null), demo=false, loaded=false, busy=false, verifiedToken="", current=null, flipped=false, tab="review", pageSize=60, lastCheck=0;
+const MIN=60000, DAY=1440*MIN;
+function readStorage(k){try{return localStorage.getItem(k)||""}catch{return ""}}
+function dayKey(t=Date.now()){return new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"})}
+function decodeFile(content){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(content.replace(/\s/g,"")),v=>v.charCodeAt(0))))}
+function cleanBook(v){
+  if(v.version!==1||v.source!=="notion-cet6-vocab"||!Array.isArray(v.words)||v.words.length>20000||typeof v.updatedAt!=="string"||!Number.isFinite(Date.parse(v.updatedAt)))throw Error("词表格式异常，未替换当前内容。");
+  const seen=new Set();
+  return v.words.map(x=>{
+    if(!x||typeof x.id!=="string"||!/^[a-f0-9]{32}$/i.test(x.id)||typeof x.word!=="string"||!x.word.trim()||x.word.length>160)throw Error("词条格式异常，未替换当前内容。");
+    if(seen.has(x.id))throw Error("词条有重复，未替换当前内容。");seen.add(x.id);
+    return {id:x.id,word:x.word.trim(),meaning:typeof x.meaning==="string"?x.meaning.slice(0,3500):"",pron:typeof x.pron==="string"?x.pron.slice(0,160):""};
+  });
+}
+try{const p=JSON.parse(readStorage(progressKey)||"{}"); for(const [id,v] of Object.entries(p))if(/^[a-f0-9]{32}$/i.test(id)&&Number.isFinite(v?.due)&&Number.isFinite(v?.last)&&Number.isFinite(v?.level))progress[id]=v;}catch{}
+function book(){return demo?sample:words}
+function scores(){return demo?demoProgress:progress}
+function queue(t=Date.now()){
+  const p=scores();
+  return book().filter(w=>!p[w.id]||p[w.id].due<=t).sort((a,b)=>(p[a.id]?.due??t)-(p[b.id]?.due??t)||a.word.localeCompare(b.word,"en"));
+}
+function updateStats(){const p=scores();$("demo-badge").hidden=!demo;$("total").textContent=demo||loaded?book().length:"—";$("due").textContent=demo||loaded?queue().length:"—";$("today").textContent=demo||loaded?book().filter(x=>p[x.id]&&dayKey(p[x.id].last)===dayKey()).length:"—"}
+function showTab(name){tab=name;$("review-tab").setAttribute("aria-pressed",String(tab==="review"));$("list-tab").setAttribute("aria-pressed",String(tab==="list"));render()}
+function render(){
+  updateStats();const listMode=tab==="list";$("list").hidden=!listMode;
+  if(listMode){$("card").hidden=true;$("empty").hidden=true;renderList();return}
+  const ready=queue();if(!current||!ready.some(x=>x.id===current.id)){current=ready[0]||null;flipped=false;}else{current=ready.find(x=>x.id===current.id);}
+  $("card").hidden=!current;$("empty").hidden=!!current;
+  if(!current){
+    const future=book().map(x=>scores()[x.id]?.due).filter(x=>Number.isFinite(x)&&x>Date.now()).sort((a,b)=>a-b)[0];
+    $("empty-title").textContent=demo?"示例复习结束":loaded?(words.length?"这一轮复习完了":"还没有生词"):"等待连接词表";
+    $("empty-text").textContent=future?"下次待复习时间："+new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(future)+"（北京时间）。":loaded?"Notion 有新增后，词表同步会带过来。":"先在词频手册连接 GitHub。正式词表未到时，可以先试用示例。";
+    $("demo").hidden=loaded&&!demo;$("demo").textContent=demo?"重练示例":"试用示例词";return;
+  }
+  $("word").textContent=current.word;$("pron").textContent=flipped?current.pron:"";
+  $("definition").textContent=current.meaning||"Notion 里还没有填写这个词的释义。";
+  $("definition").hidden=!flipped;$("reveal").hidden=flipped;
+  for(const k of ["again","fuzzy","known"])$(k).hidden=!flipped;
+}
+function renderList(){
+  const q=$("search").value.trim().toLowerCase(),matches=book().filter(w=>!q||w.word.toLowerCase().includes(q)||w.meaning.toLowerCase().includes(q));
+  const fragment=document.createDocumentFragment();
+  for(const w of matches.slice(0,pageSize)){
+    const item=document.createElement("li"), word=document.createElement("strong"), mean=document.createElement("span");word.textContent=w.word;mean.textContent=w.meaning||"暂无释义";item.append(word,mean);fragment.append(item);
+  }
+  $("entries").replaceChildren(fragment);$("more").hidden=matches.length<=pageSize;
+  $("result-count").textContent=!loaded&&!demo?"正式词表尚未连接。":matches.length+" 个结果"+(matches.length>pageSize?" · 显示前 "+pageSize+" 个":"");
+}
+function grade(kind){
+  if(!current||!flipped||tab!=="review")return;
+  const p=scores(), old=p[current.id]?.level||0;
+  const level=kind==="known"?Math.min(5,old+1):kind==="fuzzy"?Math.max(0,old-1):0;
+  const gap=kind==="known"?[0,1,3,7,15,30][level]*DAY:kind==="fuzzy"?30*MIN:8*MIN;
+  p[current.id]={level,due:Date.now()+gap,last:Date.now()};
+  if(!demo)try{localStorage.setItem(progressKey,JSON.stringify(progress))}catch{$("local-status").textContent="浏览器存储不可用。本次评分可用，但刷新后可能丢失。";}
+  current=null;flipped=false;render();
+}
+async function refresh(force=false){
+  if(busy||(!force&&Date.now()-lastCheck<60*MIN/12))return;
+  const token=readStorage(tokenKey);
+  if(!/^github_pat_[A-Za-z0-9_]{30,250}$/.test(token)){
+    $("connect-guide").hidden=false;$("sync-message").textContent="未找到连接。请先在同一浏览器打开词频手册，在「资料与进度」连接 GitHub。";render();return;
+  }
+  busy=true;lastCheck=Date.now();$("sync").disabled=true;$("sync-message").textContent="正在同步私有词表…";$("connect-guide").hidden=true;
+  try{
+    const options={cache:"no-store",redirect:"error",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token}};
+    if(verifiedToken!==token){
+      const res=await fetch("https://api.github.com/repos/"+repo,options);
+      if(!res.ok)throw Error("无法访问私有仓库，请在词频手册检查连接。");
+      const r=await res.json();
+      if(r.private!==true||r.full_name?.toLowerCase()!==repo)throw Error("目标仓库未通过私有检查，未读取词表。");
+      verifiedToken=token;
+    }
+    const res=await fetch(url,options);
+    if(res.status===404)throw Error("私有词表尚未同步。等首次导入后，再点「刷新词表」。");
+    if(!res.ok)throw Error("读取失败，请检查 GitHub 连接后重试。");
+    const raw=await res.json();
+    if(raw.encoding!=="base64"||typeof raw.content!=="string")throw Error("无法读取词表格式。");
+    const snapshot=decodeFile(raw.content), next=cleanBook(snapshot);
+    words=next;loaded=true;if(demo){demo=false;current=null;flipped=false;}
+    const timestamp=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(snapshot.updatedAt));
+    $("sync-message").textContent="已同步 "+words.length+" 词 · Notion 导出 "+timestamp+"（北京时间）";
+  }catch(e){$("sync-message").textContent=(loaded?"保留当前词表。":"")+(e instanceof TypeError?"网络暂不可用，联网后会再试。":e.message);if(e.message.includes("连接"))$("connect-guide").hidden=false;}
+  finally{busy=false;$("sync").disabled=false;render();}
+}
+$("sync").onclick=()=>refresh(true);$("review-tab").onclick=()=>showTab("review");$("list-tab").onclick=()=>showTab("list");
+$("demo").onclick=()=>{demo=true;demoProgress=Object.create(null);current=null;flipped=false;showTab("review")};
+$("reveal").onclick=()=>{flipped=true;render();$("again").focus();};
+for(const k of ["again","fuzzy","known"])$(k).onclick=()=>{grade(k);if(current)$("reveal").focus();};
+$("speak").onclick=()=>{if(!current)return;if(!("speechSynthesis" in window)){$("local-status").textContent="当前浏览器不支持网页发音。";return}const u=new SpeechSynthesisUtterance(current.word);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u);};
+$("search").oninput=()=>{pageSize=60;renderList()};$("more").onclick=()=>{pageSize+=60;renderList()};
+document.addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||tab!=="review"||!current||e.target.matches?.("input,textarea,[contenteditable]"))return;if(e.key===" "&&!e.target.matches?.("button,a")&&!flipped){e.preventDefault();$("reveal").click()}else if(flipped&&["1","2","3"].includes(e.key)){e.preventDefault();grade({1:"again",2:"fuzzy",3:"known"}[e.key]);}});
+addEventListener("online",()=>refresh(true));addEventListener("storage",e=>{if(e.key===tokenKey)refresh(true);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();refresh();}});
+setInterval(()=>{if(!document.hidden){if(!current)render();refresh();}},60*1000);
+render();refresh(true);
+</script>
+</body>
+</html>
